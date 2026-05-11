@@ -1,0 +1,257 @@
+:root {
+    --bg-color: #0b0f19;
+    --card-bg: #111827;
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --accent-color: #3b82f6;
+    --success-color: #10b981;
+    --error-color: #ef4444;
+    --warning-color: #f59e0b;
+    --font-family: 'Inter', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card-bg);
+    border-radius: 24px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+header {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(17, 24, 39, 1));
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #ffffff;
+    letter-spacing: -0.025em;
+}
+
+.subtitle {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.scanner-section {
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Beautiful Camera Viewport overlaying the QR layout */
+.camera-wrapper {
+    position: relative;
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    min-height: 300px;
+}
+
+/* Internal overrides for html5-qrcode ui */
+#reader {
+    width: 100%;
+    border: none !important;
+}
+
+#reader__dashboard_section_csr span {
+    color: var(--text-primary) !important;
+}
+#reader__dashboard_section_swaplink {
+    color: var(--accent-color) !important;
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 10px;
+    display: inline-block;
+}
+#reader video {
+    object-fit: cover !important;
+    border-radius: 18px !important;
+    width: 100% !important;
+}
+/* Hide the default permissions banner if it can be overridden */
+#reader > div:first-child:not(video) {
+    background: rgba(0,0,0,0.8);
+    color: white;
+}
+
+/* Simulated laser line animation */
+.scan-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--accent-color);
+    box-shadow: 0 0 15px var(--accent-color), 0 0 30px var(--accent-color);
+    animation: scanAnimation 2.5s ease-in-out infinite;
+    opacity: 0.8;
+    pointer-events: none;
+    z-index: 10;
+}
+
+@keyframes scanAnimation {
+    0% { top: 0%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+
+.stats-container {
+    display: flex;
+    justify-content: center;
+}
+
+.stat-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1.25rem;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent-color);
+}
+
+.status-box {
+    padding: 1.25rem;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
+}
+
+.status-box.default {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+.status-box.default .status-icon {
+    background: var(--accent-color);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+}
+
+.status-box.scanning {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.2);
+}
+
+.status-box.scanning .status-icon {
+    background: var(--warning-color);
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+    animation: pulse 1s infinite alternate;
+}
+
+.status-box.success {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.15);
+}
+
+.status-box.success .status-icon {
+    background: var(--success-color);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+}
+
+.status-box.error {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.3);
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.status-box.error .status-icon {
+    background: var(--error-color);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+}
+
+.status-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+}
+
+.status-content {
+    flex-grow: 1;
+}
+
+#status-message {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+#student-name {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.9); opacity: 0.7; }
+    100% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-4px); }
+    40%, 60% { transform: translateX(4px); }
+}
+
+@media (max-width: 480px) {
+    body { padding: 0; align-items: stretch; background: var(--card-bg); }
+    .app-container { border-radius: 0; box-shadow: none; border: none; max-width: 100%; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .scanner-section { padding: 1.5rem 1rem; }
+    .camera-wrapper { border-radius: 16px; min-height: 250px; }
+}

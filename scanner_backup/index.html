@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Scanner - Smart Attendance</title>
+    <!-- Use Google Fonts for Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="scanner.css">
+    <!-- Load html5-qrcode library from CDN -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Smart Attendance Scanner</h1>
+            <p class="subtitle">Secure Dynamic QR Code System</p>
+        </header>
+
+        <main class="scanner-section">
+            <div class="camera-wrapper">
+                <!-- target element for html5-qrcode -->
+                <div id="reader"></div>
+                <!-- Scanning line effect overlay -->
+                <div class="scan-line"></div>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-box">
+                    <span class="stat-label">Total Scanned Today</span>
+                    <span class="stat-value" id="counter">0</span>
+                </div>
+            </div>
+
+            <div id="status-box" class="status-box default">
+                <div class="status-icon"></div>
+                <div class="status-content">
+                    <h2 id="status-message">Scanning for QR Code...</h2>
+                    <p id="student-name">Please point the camera at a QR code</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Application script -->
+    <script src="scanner.js"></script>
+</body>
+</html>
