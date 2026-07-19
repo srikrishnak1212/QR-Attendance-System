@@ -2,9 +2,12 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
-  PlayCircle, 
+  Calendar, 
   Users, 
   BarChart3, 
+  FileText, 
+  Settings, 
+  User, 
   LogOut,
   QrCode
 } from 'lucide-react';
@@ -13,31 +16,32 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    // Basic placeholder for frontend logout
     localStorage.removeItem('facultyToken');
     navigate('/');
   };
 
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Start Session', path: '/dashboard/session', icon: PlayCircle },
-    { name: 'Attendance Records', path: '/dashboard/records', icon: Users },
-    { name: 'Analytics', path: '/dashboard/analytics', icon: BarChart3 }
+    { name: 'Sessions', path: '/dashboard/session', icon: Calendar },
+    { name: 'Students', path: '/dashboard/students', icon: Users },
+    { name: 'Analytics', path: '/dashboard/analytics', icon: BarChart3 },
+    { name: 'Reports', path: '/dashboard/reports', icon: FileText },
+    { name: 'Settings', path: '/dashboard/settings', icon: Settings },
+    { name: 'Profile', path: '/dashboard/profile', icon: User }
   ];
 
   return (
     <>
       {/* Mobile overlay */}
-      {isOpen && (
-        <div 
-          className="lg:hidden fixed inset-0 bg-black/50 z-40"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
+      <div 
+        className={`sidebar-overlay ${isOpen ? 'open' : ''}`}
+        onClick={() => setIsOpen(false)}
+        aria-hidden="true"
+      />
       
-      <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
+      <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label="Faculty Portal Navigation Menu">
         <div className="sidebar-header">
-          <QrCode className="sidebar-logo" size={32} />
+          <QrCode className="sidebar-logo" size={28} />
           <span className="sidebar-title">Smart Attend</span>
         </div>
 
@@ -46,11 +50,11 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             <NavLink
               key={item.name}
               to={item.path}
-              end={item.path === '/dashboard'} // Ensures exact matching for base dashboard route
+              end={item.path === '/dashboard'}
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
               onClick={() => setIsOpen(false)}
             >
-              <item.icon size={20} />
+              <item.icon size={18} />
               <span>{item.name}</span>
             </NavLink>
           ))}
@@ -59,10 +63,10 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         <div className="sidebar-footer">
           <button 
             type="button" 
-            className="nav-item w-full bg-transparent border-none text-left" 
+            className="nav-item w-full bg-transparent border-none text-left cursor-pointer" 
             onClick={handleLogout}
           >
-            <LogOut size={20} />
+            <LogOut size={18} />
             <span>Logout</span>
           </button>
         </div>

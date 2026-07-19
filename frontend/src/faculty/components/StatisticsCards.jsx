@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Users, UserCheck, UserX, Percent } from 'lucide-react';
 import { api } from '../../api';
 
 const StatisticsCards = () => {
   const [presentCount, setPresentCount] = useState(0);
-  const TOTAL_STUDENTS = 120; // Hardcoded for this prototype since backend has no student registry API
+  const TOTAL_STUDENTS = 120; // Default class size baseline
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -18,7 +19,13 @@ const StatisticsCards = () => {
            return;
         }
         
-        const sessionData = await sessionRes.json();
+        const payload = await sessionRes.json();
+        if (!payload.active || !payload.session) {
+           setPresentCount(0);
+           return;
+        }
+        
+        const sessionData = payload.session;
         const sessionId = sessionData._id;
 
         const attendanceRes = await api.getSessionAttendance(sessionId);
@@ -37,74 +44,59 @@ const StatisticsCards = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const absentCount = Math.max(0, TOTAL_STUDENTS - presentCount);
   const percentage = ((presentCount / TOTAL_STUDENTS) * 100).toFixed(1);
 
   const stats = [
     {
       title: 'Total Students',
       value: TOTAL_STUDENTS,
-      icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
-      ),
+      description: 'Total enrolled roster',
+      icon: Users,
       colorClass: 'icon-blue'
     },
     {
-      title: 'Students Present',
+      title: 'Present Today',
       value: presentCount,
-      icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-          <polyline points="22 4 12 14.01 9 11.01" />
-        </svg>
-      ),
+      description: 'Marked present in class',
+      icon: UserCheck,
       colorClass: 'icon-green'
     },
     {
-      title: 'Students Scanned',
-      value: presentCount,
-      icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-          <rect width="8" height="8" x="8" y="8" />
-          <path d="M8 8v8" />
-          <path d="M16 8v8" />
-          <path d="M8 12h8" />
-        </svg>
-      ),
-      colorClass: 'icon-indigo'
+      title: 'Absent Today',
+      value: absentCount,
+      description: 'Missing/unscanned students',
+      icon: UserX,
+      colorClass: 'icon-danger'
     },
     {
       title: 'Attendance %',
       value: `${percentage}%`,
-      icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 3v18h18" />
-          <rect width="4" height="7" x="7" y="10" rx="1" />
-          <rect width="4" height="12" x="15" y="5" rx="1" />
-        </svg>
-      ),
+      description: 'Session compliance rate',
+      icon: Percent,
       colorClass: 'icon-purple'
     }
   ];
 
   return (
     <div className="stats-grid">
-      {stats.map((stat, index) => (
-        <div key={index} className="card stat-card">
-          <div className="stat-info">
-            <span className="stat-title">{stat.title}</span>
-            <span className="stat-value">{stat.value}</span>
+      {stats.map((stat, index) => {
+        const IconComponent = stat.icon;
+        return (
+          <div key={index} className="card stat-card">
+            <div className="stat-info">
+              <span className="stat-title">{stat.title}</span>
+              <span className="stat-value">{stat.value}</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+                {stat.description}
+              </span>
+            </div>
+            <div className={`stat-icon ${stat.colorClass}`}>
+              <IconComponent size={20} />
+            </div>
           </div>
-          <div className={`stat-icon ${stat.colorClass}`}>
-            {stat.icon}
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

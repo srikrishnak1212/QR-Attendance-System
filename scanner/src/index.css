@@ -1,13 +1,15 @@
+@import "./theme.css";
+
 :root {
-    --bg-color: #0b0f19;
-    --card-bg: #111827;
-    --text-primary: #f3f4f6;
-    --text-secondary: #9ca3af;
-    --accent-color: #3b82f6;
-    --success-color: #10b981;
-    --error-color: #ef4444;
-    --warning-color: #f59e0b;
-    --font-family: 'Inter', sans-serif;
+    --bg-color: var(--color-background-secondary);
+    --card-bg: var(--color-card);
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-text-secondary);
+    --accent-color: var(--color-primary);
+    --success-color: var(--color-success);
+    --error-color: var(--color-danger);
+    --warning-color: var(--color-warning);
+    --font-family: var(--font-family);
 }
 
 * {
@@ -24,61 +26,119 @@ body {
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 2rem;
+    padding: var(--spacing-2xl);
 }
 
+/* Redesigned Wider Grid Container */
 .app-container {
     width: 100%;
-    max-width: 480px;
+    max-width: 1000px;
     background: var(--card-bg);
-    border-radius: 24px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
     overflow: hidden;
     position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
 }
 
 header {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(17, 24, 39, 1));
-    padding: 2rem 1.5rem;
-    text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), var(--color-background-secondary));
+    padding: var(--spacing-xl) var(--spacing-2xl);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
 }
 
 header h1 {
     font-size: 1.5rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    color: #ffffff;
+    font-weight: 800;
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-primary);
     letter-spacing: -0.025em;
 }
 
 .subtitle {
     font-size: 0.875rem;
     color: var(--text-secondary);
-    font-weight: 500;
+    font-weight: 600;
 }
 
-.scanner-section {
-    padding: 2rem 1.5rem;
+/* Dashboard Grid Layout (Camera left, metadata right) */
+.scanner-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: var(--spacing-xl);
+    padding: var(--spacing-xl) var(--spacing-2xl);
+    width: 100%;
+}
+
+.scanner-left-panel {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--spacing-lg);
 }
 
-/* Beautiful Camera Viewport overlaying the QR layout */
+.scanner-right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+/* Card wrappers */
+.scanner-panel-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.scanner-panel-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Camera Preview Card with Pulsing Laser scanline */
 .camera-wrapper {
     position: relative;
     width: 100%;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     background: #000;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    border: 2px solid rgba(255, 255, 255, 0.1);
-    min-height: 300px;
+    box-shadow: var(--shadow-lg);
+    border: 2.5px solid var(--color-border);
+    min-height: 280px;
 }
 
-/* Internal overrides for html5-qrcode ui */
+.laser-scanner-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+    box-shadow: 0 0 10px var(--color-primary), 0 0 16px var(--color-primary);
+    animation: scanline 2.2s linear infinite;
+    z-index: 10;
+    pointer-events: none;
+}
+
+@keyframes scanline {
+    0% { top: 0%; opacity: 0.9; }
+    50% { top: 96%; opacity: 0.9; }
+    100% { top: 0%; opacity: 0.9; }
+}
+
+/* Override html5-qrcode styles */
 #reader {
     width: 100%;
     border: none !important;
@@ -87,171 +147,97 @@ header h1 {
 #reader__dashboard_section_csr span {
     color: var(--text-primary) !important;
 }
+
 #reader__dashboard_section_swaplink {
     color: var(--accent-color) !important;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
     margin-top: 10px;
     display: inline-block;
 }
+
 #reader video {
     object-fit: cover !important;
-    border-radius: 18px !important;
     width: 100% !important;
-}
-/* Hide the default permissions banner if it can be overridden */
-#reader > div:first-child:not(video) {
-    background: rgba(0,0,0,0.8);
-    color: white;
+    min-height: 280px !important;
+    border-radius: var(--radius-md) !important;
 }
 
-/* Simulated laser line animation */
-.scan-line {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: var(--accent-color);
-    box-shadow: 0 0 15px var(--accent-color), 0 0 30px var(--accent-color);
-    animation: scanAnimation 2.5s ease-in-out infinite;
-    opacity: 0.8;
-    pointer-events: none;
-    z-index: 10;
+/* Status Alert Card States */
+.scanner-status-card {
+    border-left: 5px solid var(--color-border);
+    transition: all var(--transition-normal);
 }
 
-@keyframes scanAnimation {
-    0% { top: 0%; opacity: 0; }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% { top: 100%; opacity: 0; }
+.scanner-status-card.default {
+    border-left-color: var(--color-text-secondary);
 }
 
-.stats-container {
-    display: flex;
-    justify-content: center;
+.scanner-status-card.scanning {
+    border-left-color: var(--accent-color);
 }
 
-.stat-box {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    padding: 1.25rem;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.scanner-status-card.success {
+    border-left-color: var(--success-color);
+    background-color: rgba(34, 197, 94, 0.02);
+    animation: success-pulse 0.4s ease-out;
 }
 
-.stat-label {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+.scanner-status-card.error {
+    border-left-color: var(--error-color);
+    background-color: rgba(239, 68, 68, 0.02);
+    animation: shake 0.4s ease-in-out;
 }
 
-.stat-value {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--accent-color);
-}
-
-.status-box {
-    padding: 1.25rem;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid transparent;
-}
-
-.status-box.default {
-    background: rgba(59, 130, 246, 0.1);
-    border-color: rgba(59, 130, 246, 0.2);
-}
-
-.status-box.default .status-icon {
-    background: var(--accent-color);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
-}
-
-.status-box.scanning {
-    background: rgba(245, 158, 11, 0.1);
-    border-color: rgba(245, 158, 11, 0.2);
-}
-
-.status-box.scanning .status-icon {
-    background: var(--warning-color);
-    box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
-    animation: pulse 1s infinite alternate;
-}
-
-.status-box.success {
-    background: rgba(16, 185, 129, 0.1);
-    border-color: rgba(16, 185, 129, 0.3);
-    transform: translateY(-4px);
-    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.15);
-}
-
-.status-box.success .status-icon {
-    background: var(--success-color);
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
-}
-
-.status-box.error {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: rgba(239, 68, 68, 0.3);
-    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-}
-
-.status-box.error .status-icon {
-    background: var(--error-color);
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
-}
-
-.status-icon {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-}
-
-.status-content {
-    flex-grow: 1;
-}
-
-#status-message {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: 0.25rem;
-    color: var(--text-primary);
-    line-height: 1.2;
-}
-
-#student-name {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    font-weight: 500;
-}
-
-@keyframes pulse {
-    0% { transform: scale(0.9); opacity: 0.7; }
-    100% { transform: scale(1.15); opacity: 1; }
+@keyframes success-pulse {
+    0% { box-shadow: 0 0 0 0px rgba(34, 197, 94, 0.3); }
+    100% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
 }
 
 @keyframes shake {
-    10%, 90% { transform: translateX(-2px); }
-    20%, 80% { transform: translateX(2px); }
-    30%, 50%, 70% { transform: translateX(-4px); }
-    40%, 60% { transform: translateX(4px); }
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
 }
 
-@media (max-width: 480px) {
-    body { padding: 0; align-items: stretch; background: var(--card-bg); }
-    .app-container { border-radius: 0; box-shadow: none; border: none; max-width: 100%; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-    .scanner-section { padding: 1.5rem 1rem; }
-    .camera-wrapper { border-radius: 16px; min-height: 250px; }
+/* Scans Logs Row Elements */
+.scan-log-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background-color: var(--color-background-secondary);
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    font-size: 0.8125rem;
+}
+
+.scan-log-initials {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: rgba(37, 99, 235, 0.08);
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.75rem;
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 768px) {
+    body {
+        padding: var(--spacing-md);
+    }
+    .scanner-dashboard-grid {
+        grid-template-columns: 1fr;
+        padding: var(--spacing-lg);
+    }
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-lg);
+    }
 }

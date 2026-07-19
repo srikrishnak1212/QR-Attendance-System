@@ -65,10 +65,10 @@ exports.getActiveSession = async (req, res) => {
     const session = await Session.findOne({ facultyId: req.user.id, status: "active" });
     
     if (!session) {
-      return res.status(404).json({ msg: "No active session found" });
+      return res.status(200).json({ active: false, session: null, message: "No active session" });
     }
 
-    res.json(session);
+    res.status(200).json({ active: true, session });
   } catch (err) {
     console.error(err);
     res.status(500).json({ msg: "Server Error" });

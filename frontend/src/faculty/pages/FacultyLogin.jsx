@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { QrCode, LogIn } from 'lucide-react';
+import { QrCode, LogIn, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { api } from '../../api';
 import '../../styles/login.css';
 
@@ -9,10 +9,16 @@ const FacultyLogin = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     if (error) setError('');
+  };
+
+  const togglePasswordVisibility = (e) => {
+    e.preventDefault();
+    setShowPassword(!showPassword);
   };
 
   const handleSubmit = async (e) => {
@@ -50,68 +56,106 @@ const FacultyLogin = () => {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-icon">
-            <QrCode size={24} />
-          </div>
-          <h1 className="login-title">Faculty Portal</h1>
-          <p className="login-subtitle">Secure Smart Attendance System</p>
+    <div className="login-page-container">
+      {/* Left Promo Panel (40% width) - Hidden on Mobile */}
+      <div className="login-promo-panel">
+        <div className="login-promo-shapes">
+          <div className="promo-shape shape-1"></div>
+          <div className="promo-shape shape-2"></div>
         </div>
+        <div className="login-promo-content">
+          <div className="login-logo-container">
+            <QrCode size={36} color="#ffffff" />
+          </div>
+          <h1 className="login-promo-title">QR Attendance</h1>
+          <p className="login-promo-tagline">Smart • Secure • Location Verified</p>
+          <p className="login-promo-desc">
+            Manage attendance using secure QR verification, real-time scanning, and live dashboard analytics.
+          </p>
+        </div>
+      </div>
 
-        {error && <div className="error-message">{error}</div>}
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="email">Email Address</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              className="form-input"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="faculty@college.edu"
-              autoComplete="email"
-            />
+      {/* Right Form Panel (60% width) */}
+      <div className="login-form-panel">
+        <div className="login-card">
+          <div className="login-header">
+            <h1 className="login-title">Faculty Portal</h1>
+            <p className="login-subtitle">Sign in to manage your classes</p>
           </div>
 
-          <div className="form-group mb-2">
-            <label className="form-label" htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              className="form-input"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="••••••••"
-              autoComplete="current-password"
-            />
-          </div>
+          {error && <div className="error-message">{error}</div>}
 
-          <div className="remember-me">
-            <input type="checkbox" id="remember" name="remember" />
-            <label htmlFor="remember">Remember me for 30 days</label>
-          </div>
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label className="form-label" htmlFor="email">Email Address</label>
+              <div className="form-input-container">
+                <Mail size={18} className="form-input-icon" />
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  className="form-input"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="faculty@college.edu"
+                  autoComplete="email"
+                  required
+                />
+              </div>
+            </div>
 
-          <div className="form-actions">
+            <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+              <label className="form-label" htmlFor="password">Password</label>
+              <div className="form-input-container">
+                <Lock size={18} className="form-input-icon" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="password"
+                  name="password"
+                  className="form-input"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  required
+                />
+                <button 
+                  type="button" 
+                  onClick={togglePasswordVisibility} 
+                  className="form-input-icon-right"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <div className="login-options-row">
+              <label className="remember-me" htmlFor="remember">
+                <input type="checkbox" id="remember" name="remember" />
+                <span>Remember me</span>
+              </label>
+              <a href="#" className="forgot-password-link" onClick={(e) => e.preventDefault()}>
+                Forgot password?
+              </a>
+            </div>
+
             <button 
               type="submit" 
-              className="btn btn-primary btn-login"
+              className="btn-login"
               disabled={isLoading}
             >
               {isLoading ? (
                 <span>Signing in...</span>
               ) : (
-                <>
-                  <LogIn size={18} /> Sign In
-                </>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                  <LogIn size={16} />
+                  <span>Sign In</span>
+                </div>
               )}
             </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );
